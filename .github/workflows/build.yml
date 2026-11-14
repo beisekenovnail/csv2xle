@@ -1,0 +1,29 @@
+name: Build Windows exe
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller==6.11.1
+      - run: pyinstaller --onefile --windowed --name csv2xle csv2xle.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csv2xle-windows
+          path: dist/csv2xle.exe
+      - name: Add the exe to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create ${{ github.ref_name }} dist/csv2xle.exe --title "csv2xle ${{ github.ref_name }}" --notes "Download csv2xle.exe and double-click it."
+        env:
+          GH_TOKEN: ${{ github.token }}
