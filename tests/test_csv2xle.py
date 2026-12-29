@@ -1,0 +1,86 @@
+"""Run from the repository folder: python -m unittest discover -s tests"""
+import contextlib
+import io
+import os
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+import csv2xle
+
+HEADER = """Serial_number:
+2145678
+Project ID:
+Marsh
+Location:
+Site 1
+LEVEL
+UNIT: m
+Offset: 0.000000 m
+TEMPERATURE
+UNIT: °C
+CONDUCTIVITY
+UNIT: µS/cm
+"""
+TABLE = """Date,Time,ms,LEVEL,TEMPERATURE,CONDUCTIVITY
+6/3/2026,1:00:00 PM,0,1.2345,25.101,1000.5
+6/3/2026,2:00:00 PM,0,1.2350,25.200,1001
+"""
+
+
+class Csv2xleTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+
+    def write(self, text, name="logger.csv", encoding="utf-8"):
+        path = os.path.join(self.dir, name)
+        with open(path, "w", encoding=encoding, newline="") as f:
+            f.write(text)
+        return path
+
+    def xle(self, text, encoding="utf-8", **options):
+        out, _ = csv2xle.convert(self.write(text, encoding=encoding), overwrite=True, **options)
+        return ET.parse(out).getroot()
+
+    def test_header_and_values(self):
+        root = self.xle(HEADER + TABLE)
+        self.assertEqual(root.findtext("Instrument_info/Serial_number"), "2145678")
+        self.assertEqual(root.findtext("Instrument_info_data_header/Location"), "Site 1")
+        self.assertEqual(root.findtext("Instrument_info_data_header/Sample_rate"), "360000")
+        self.assertEqual(root.findtext("Ch2_data_header/Unit"), "°C")
+        self.assertEqual(root.find("Ch1_data_header/Parameters/Offset").get("Val"), "0.0000")
+        logs = root.findall("Data/Log")
+        self.assertEqual([[c.text for c in log] for log in logs], [
+            ["2026/06/03", "13:00:00", "0", "1.2345", "25.101", "1000.5"],
+            ["2026/06/03", "14:00:00", "0", "1.2350", "25.200", "1001"],
+        ])
+
+    def test_windows_encoding(self):
+        root = self.xle(HEADER + TABLE, encoding="cp1252")
+        self.assertEqual(root.findtext("Ch3_data_header/Unit"), "µS/cm")
+
+    def test_date_orders(self):
+        def first(*dates):
+            return csv2xle.parse_times(dates, ["13:00:00"] * len(dates))[0].strftime("%Y-%m-%d")
+        self.assertEqual(first("6/3/2026"), "2026-06-03")
+        self.assertEqual(first("03/06/2026", "13/06/2026"), "2026-06-03")
+        self.assertEqual(first("2026/06/03"), "2026-06-03")
+
+    def test_logger_from_channels(self):
+        def guess(*channels):
+            return csv2xle.guess_logger([{"name": n, "unit": u} for n, u in channels])
+        self.assertEqual(guess(("LEVEL", "m"), ("TEMPERATURE", "°C"), ("CONDUCTIVITY", "µS/cm")), ("L5_LTC", "M5/C80"))
+        self.assertEqual(guess(("LEVEL", "kPa"), ("TEMPERATURE", "°C")), ("L5_LT", "M1.5"))
+        self.assertEqual(guess(("LEVEL", "m"), ("TEMPERATURE", "°C")), ("L5_LT", "M5"))
+
+    def test_existing_file_is_kept(self):
+        path = self.write(HEADER + TABLE)
+        csv2xle.convert(path)
+        with self.assertRaises(FileExistsError):
+            csv2xle.convert(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
