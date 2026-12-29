@@ -126,6 +126,14 @@ class Csv2xleTest(unittest.TestCase):
         root = self.xle(HEADER.replace("Offset: 0.000000 m", "Altitude (m): 1.5 m\nWater Density: 1.0 kg/L") + TABLE)
         self.assertEqual([p.tag for p in root.find("Ch1_data_header/Parameters")], ["Altitude_m", "Water_Density"])
 
+    def test_fractions_of_a_second(self):
+        root = self.xle(HEADER + """Date,Time,LEVEL,TEMPERATURE,CONDUCTIVITY
+    2026/06/03,13:00:00.0,1,2,3
+    2026/06/03,13:00:00.5,1,2,3
+    """)
+        self.assertEqual([m.text for m in root.findall("Data/Log/ms")], ["0", "500"])
+        self.assertEqual(root.findtext("Instrument_info_data_header/Sample_rate"), "50")
+
 
 if __name__ == "__main__":
     unittest.main()
