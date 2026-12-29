@@ -17,7 +17,7 @@ python csv2xle.py                          # opens the window
 python csv2xle.py a.csv b.csv -o out       # command line, -f replaces existing files
 ```
 
-Only standard Python 3 is needed (no extra packages).
+Only standard Python 3 is needed (no extra packages). The exit code is 1 if any file was not converted.
 
 To run the tests: `python -m unittest discover -s tests`.
 

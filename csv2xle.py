@@ -332,18 +332,22 @@ def cli(argv):
     ap.add_argument("--type", default="auto", help="logger type, e.g. L5_LTC (default: from the channels)")
     ap.add_argument("--model", default="auto", help="logger model, e.g. M5/C80 (default: from the channels)")
     a = ap.parse_args(argv)
+    failed = 0
     for p in a.csv:
         try:
             out, summary = convert(p, a.out, a.type, a.model, a.force)
             print(f"{p} -> {out}\n    {summary}")
         except FileExistsError as e:
-            print(f"{p}: {e} already exists (use -f to replace)")
+            print(f"{p}: {e} already exists (use -f to replace)", file=sys.stderr)
+            failed += 1
         except Exception as e:
-            print(f"{p}: ERROR {e}")
+            print(f"{p}: ERROR {e}", file=sys.stderr)
+            failed += 1
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        cli(sys.argv[1:])
+        sys.exit(cli(sys.argv[1:]))
     else:
         gui()
