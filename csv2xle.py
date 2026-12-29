@@ -257,6 +257,7 @@ def gui():
     out_var = tk.StringVar()
     type_var = tk.StringVar(value="auto")
     model_var = tk.StringVar(value="auto")
+    day_first_var = tk.BooleanVar(value=False)
 
     f = ttk.Frame(root, padding=14)
     f.pack(fill="both", expand=True)
@@ -294,12 +295,12 @@ def gui():
             name = os.path.basename(p)
             try:
                 try:
-                    out, summary = convert(p, out_dir, type_var.get().strip(), model_var.get().strip())
+                    out, summary = convert(p, out_dir, type_var.get().strip(), model_var.get().strip(), day_first=day_first_var.get())
                 except FileExistsError as e:
                     if not messagebox.askyesno("File exists", f"{os.path.basename(str(e))} already exists in\n{os.path.dirname(str(e))}\n\nReplace it?"):
                         log(f"skipped  {name} (file exists)")
                         continue
-                    out, summary = convert(p, out_dir, type_var.get().strip(), model_var.get().strip(), overwrite=True)
+                    out, summary = convert(p, out_dir, type_var.get().strip(), model_var.get().strip(), overwrite=True, day_first=day_first_var.get())
                 log(f"OK  {name}  ->  {os.path.basename(out)}\n    {summary}")
                 done += 1
             except Exception as e:
@@ -325,17 +326,20 @@ def gui():
     ttk.Entry(opt, textvariable=model_var, width=10).pack(side="left", padx=6)
     ttk.Label(opt, text="(not in the CSV; auto = from the channels)", foreground="gray").pack(side="left", padx=6)
 
+    ttk.Checkbutton(f, text="Day first: read 03/06/2026 as 3 June (found automatically when a day is over 12)",
+                    variable=day_first_var).grid(row=4, column=0, columnspan=3, sticky="w", pady=(10, 0))
+
     btns = ttk.Frame(f)
-    btns.grid(row=4, column=0, columnspan=3, sticky="w", pady=12)
+    btns.grid(row=5, column=0, columnspan=3, sticky="w", pady=12)
     ttk.Button(btns, text="3.  Convert", command=run).pack(side="left")
     open_btn = ttk.Button(btns, text="Open folder", command=lambda: open_folder(out_var.get() or os.path.dirname(files[0])))
     open_btn.pack(side="left", padx=8)
     open_btn.state(["disabled"])
 
     txt = tk.Text(f, height=10, state="disabled", wrap="word")
-    txt.grid(row=5, column=0, columnspan=3, sticky="nsew")
+    txt.grid(row=6, column=0, columnspan=3, sticky="nsew")
     f.rowconfigure(1, weight=1)
-    f.rowconfigure(5, weight=2)
+    f.rowconfigure(6, weight=2)
     root.mainloop()
 
 
