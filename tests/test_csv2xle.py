@@ -116,6 +116,12 @@ class Csv2xleTest(unittest.TestCase):
         self.assertEqual(root.find("Ch1_data_header/Parameters/Offset").get("Val"), "0.5000")
         self.assertEqual([c.text for c in root.find("Data/Log")], ["2026/06/03", "13:00:00", "0", "1.2345", "25.101", "1000.5"])
 
+    def test_empty_header_fields(self):
+        root = self.xle(HEADER.replace("Marsh\n", "").replace("Site 1\n", "") + TABLE)
+        self.assertEqual(root.findtext("Instrument_info_data_header/Project_ID"), "")
+        self.assertEqual(root.findtext("Instrument_info_data_header/Location"), "")
+        self.assertEqual(root.findtext("Ch1_data_header/Unit"), "m")
+
 
 if __name__ == "__main__":
     unittest.main()
