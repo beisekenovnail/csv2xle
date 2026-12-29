@@ -95,7 +95,7 @@ def read_solinst_csv(path, day_first=False):
     data = [r[first:first + len(names)] for r in rows]
     if sep == ";":
         data = [[v.replace(",", ".") for v in r] for r in data]
-    ms = [r[2] if has_ms else "0" for r in rows]
+    ms = [r[2] if has_ms else str(t.microsecond // 1000) for r, t in zip(rows, times)]
     return dict(info=info, channels=channels, times=times, ms=ms, data=data)
 
 
@@ -120,7 +120,7 @@ def parse_times(dates, times, day_first=False):
                 continue
         else:
             raise ValueError(f"cannot read the time '{t}'")
-        out.append(day.replace(hour=tm.hour, minute=tm.minute, second=tm.second))
+        out.append(day.replace(hour=tm.hour, minute=tm.minute, second=tm.second, microsecond=tm.microsecond))
     return out
 
 
