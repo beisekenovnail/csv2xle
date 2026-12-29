@@ -55,7 +55,8 @@ def read_solinst_csv(path, day_first=False):
 
     # header: "Serial_number:" / "Project ID:" / "Location:" with the value on the next line,
     # then one block per channel: "LEVEL" / "UNIT: m" / "Offset: 0.000000 m"
-    head = [l.strip() for l in lines[:start]]
+    # (Excel adds commas to the end of these lines when it saves the file again)
+    head = [l.strip().rstrip(",").strip() for l in lines[:start]]
     info = {}
     for i in range(len(head) - 1):
         if head[i].endswith(":"):
