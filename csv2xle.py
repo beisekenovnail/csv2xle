@@ -41,7 +41,7 @@ def read_text(path):
     return raw.decode("latin-1")
 
 
-def read_solinst_csv(path):
+def read_solinst_csv(path, day_first=False):
     """Returns the header info, the channels (name, unit, parameters) and the data rows."""
     lines = read_text(path).splitlines()
 
@@ -84,19 +84,20 @@ def read_solinst_csv(path):
         rows.append(r)
     if not rows:
         raise ValueError("the CSV has no data rows")
-    times = parse_times([r[0] for r in rows], [r[1] for r in rows])
+    times = parse_times([r[0] for r in rows], [r[1] for r in rows], day_first)
     first = 3 if has_ms else 2
     data = [r[first:first + len(names)] for r in rows]
     ms = [r[2] if has_ms else "0" for r in rows]
     return dict(info=info, channels=channels, times=times, ms=ms, data=data)
 
 
-def parse_times(dates, times):
-    """Dates like 6/3/2026 (US), 03/06/2026 (day first) or 2026/06/03; times like 13:00:00 or 1:00:00 PM."""
+def parse_times(dates, times, day_first=False):
+    """Dates like 6/3/2026 (US), 03/06/2026 (day first) or 2026/06/03; times like 13:00:00 or 1:00:00 PM.
+    Day first is used when a day is over 12 or when day_first is set."""
     parts = [d.replace("-", "/").replace(".", "/").split("/") for d in dates]
     if len(parts[0][0]) == 4:
         order = "%Y/%m/%d"
-    elif any(int(p[0]) > 12 for p in parts):
+    elif day_first or any(int(p[0]) > 12 for p in parts):
         order = "%d/%m/%Y"
     else:
         order = "%m/%d/%Y"
@@ -201,9 +202,9 @@ def xle_lines(d, instrument_type, model):
     return L
 
 
-def convert(csv_path, out_dir=None, instrument_type="", model="", overwrite=False):
+def convert(csv_path, out_dir=None, instrument_type="", model="", overwrite=False, day_first=False):
     """Converts one CSV. Returns (path of the .xle, short summary)."""
-    d = read_solinst_csv(csv_path)
+    d = read_solinst_csv(csv_path, day_first)
     auto_type, auto_model = guess_logger(d["channels"])
     instrument_type = instrument_type if instrument_type and instrument_type != "auto" else auto_type
     model = model if model and model != "auto" else auto_model
@@ -341,11 +342,12 @@ def cli(argv):
     ap.add_argument("-f", "--force", action="store_true", help="replace existing .xle files")
     ap.add_argument("--type", default="auto", help="logger type, e.g. L5_LTC (default: from the channels)")
     ap.add_argument("--model", default="auto", help="logger model, e.g. M5/C80 (default: from the channels)")
+    ap.add_argument("--day-first", action="store_true", help="read 03/06/2026 as 3 June (default: 6 March, unless a day is over 12)")
     a = ap.parse_args(argv)
     failed = 0
     for p in expand(a.csv):
         try:
-            out, summary = convert(p, a.out, a.type, a.model, a.force)
+            out, summary = convert(p, a.out, a.type, a.model, a.force, a.day_first)
             print(f"{p} -> {out}\n    {summary}")
         except FileExistsError as e:
             print(f"{p}: {e} already exists (use -f to replace)", file=sys.stderr)

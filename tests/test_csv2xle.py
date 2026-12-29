@@ -98,6 +98,11 @@ class Csv2xleTest(unittest.TestCase):
         self.assertEqual(csv2xle.expand([os.path.join(self.dir, "*.csv")]), [a, b])
         self.assertEqual(csv2xle.expand([a, "missing-*.csv"]), [a, "missing-*.csv"])
 
+    def test_day_first_option(self):
+        text = HEADER + TABLE.replace("6/3/2026", "03/06/2026")
+        self.assertEqual(self.xle(text).findtext("Data/Log/Date"), "2026/03/06")
+        self.assertEqual(self.xle(text, day_first=True).findtext("Data/Log/Date"), "2026/06/03")
+
 
 if __name__ == "__main__":
     unittest.main()
