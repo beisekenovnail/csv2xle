@@ -9,6 +9,7 @@ When only the CSV export is left, this program rebuilds the .xle from it.
 """
 import argparse
 import csv
+import glob
 import os
 import statistics
 import subprocess
@@ -324,6 +325,15 @@ def gui():
 
 
 # ---------------------------------------------------------------- command line
+def expand(paths):
+    """Windows does not expand *.csv for programs, so do it here."""
+    out = []
+    for p in paths:
+        found = [] if os.path.exists(p) or not any(c in p for c in "*?") else sorted(glob.glob(p.replace("[", "[[]")))
+        out += found or [p]
+    return out
+
+
 def cli(argv):
     ap = argparse.ArgumentParser(description="Convert Solinst Levelogger CSV exports to .xle files.")
     ap.add_argument("csv", nargs="+", help="CSV files")
@@ -333,7 +343,7 @@ def cli(argv):
     ap.add_argument("--model", default="auto", help="logger model, e.g. M5/C80 (default: from the channels)")
     a = ap.parse_args(argv)
     failed = 0
-    for p in a.csv:
+    for p in expand(a.csv):
         try:
             out, summary = convert(p, a.out, a.type, a.model, a.force)
             print(f"{p} -> {out}\n    {summary}")

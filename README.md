@@ -15,6 +15,7 @@ Windows may warn about an unknown program. Click *More info → Run anyway*.
 ```
 python csv2xle.py                          # opens the window
 python csv2xle.py a.csv b.csv -o out       # command line, -f replaces existing files
+python csv2xle.py *.csv -o out             # all CSV files of the folder
 ```
 
 Only standard Python 3 is needed (no extra packages). The exit code is 1 if any file was not converted.
