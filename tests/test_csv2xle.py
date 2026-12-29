@@ -81,6 +81,18 @@ class Csv2xleTest(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             csv2xle.convert(path)
 
+    def cli(self, *args):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            return csv2xle.cli(list(args)), err.getvalue()
+
+    def test_exit_code(self):
+        good, bad = self.write(HEADER + TABLE), self.write("not a logger file", "bad.csv")
+        self.assertEqual(self.cli(good), (0, ""))
+        code, err = self.cli("-f", good, bad)
+        self.assertEqual(code, 1)
+        self.assertIn("bad.csv: ERROR", err)
+        self.assertEqual(self.cli(good)[0], 1)   # the .xle already exists
+
 
 if __name__ == "__main__":
     unittest.main()
