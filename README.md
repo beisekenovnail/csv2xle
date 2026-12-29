@@ -26,7 +26,7 @@ To run the tests: `python -m unittest discover -s tests`.
 
 - Reads the CSV header (serial number, project ID, location, channels, units, offset) and the data.
 - Writes the `.xle` in the layout of Levelogger software 4.6.2, with the same values as the CSV (no rounding).
-- Reads dates like `6/3/2026`, `03/06/2026` (day first is detected when a day is over 12) and `2026/06/03`, and times with or without AM/PM.
+- Reads dates like `6/3/2026`, `03/06/2026` (day first is detected when a day is over 12) and `2026/06/03`, and times with or without AM/PM. If a day-first file has no day over 12, add `--day-first` on the command line.
 - The logger type and model are not in the CSV, so they are set from the channels:
 
   | Channels | Type | Model |
