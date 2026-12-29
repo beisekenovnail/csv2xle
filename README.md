@@ -19,6 +19,8 @@ python csv2xle.py a.csv b.csv -o out       # command line, -f replaces existing 
 
 Only standard Python 3 is needed (no extra packages).
 
+To run the tests: `python -m unittest discover -s tests`.
+
 ## What it does
 
 - Reads the CSV header (serial number, project ID, location, channels, units, offset) and the data.

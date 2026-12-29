@@ -30,7 +30,8 @@ LOGGERS = {
 # ---------------------------------------------------------------- reading the CSV
 def read_text(path):
     """CSV exports are often in Windows encoding (° and µ), so try UTF-8 first, then Windows-1252."""
-    raw = open(path, "rb").read()
+    with open(path, "rb") as f:
+        raw = f.read()
     for enc in ("utf-8-sig", "cp1252"):
         try:
             return raw.decode(enc)
