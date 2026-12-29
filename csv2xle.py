@@ -61,7 +61,8 @@ def read_solinst_csv(path, day_first=False):
     info = {}
     for i in range(len(head) - 1):
         if head[i].endswith(":"):
-            info[head[i][:-1].strip().lower()] = head[i + 1]
+            value = head[i + 1]   # an empty field may be followed directly by the next one
+            info[head[i][:-1].strip().lower()] = "" if value.endswith(":") or value in names else value
     channels = []
     for name in names:
         ch = {"name": name, "unit": "", "params": []}
