@@ -103,6 +103,13 @@ class Csv2xleTest(unittest.TestCase):
         self.assertEqual(self.xle(text).findtext("Data/Log/Date"), "2026/03/06")
         self.assertEqual(self.xle(text, day_first=True).findtext("Data/Log/Date"), "2026/06/03")
 
+    def test_header_saved_by_excel(self):
+        text = "".join(line + ",,,,,\n" for line in HEADER.splitlines()) + TABLE
+        root = self.xle(text)
+        self.assertEqual(root.findtext("Instrument_info/Serial_number"), "2145678")
+        self.assertEqual(root.findtext("Ch1_data_header/Unit"), "m")
+        self.assertIsNotNone(root.find("Ch1_data_header/Parameters/Offset"))
+
 
 if __name__ == "__main__":
     unittest.main()
