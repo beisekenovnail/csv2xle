@@ -122,6 +122,10 @@ class Csv2xleTest(unittest.TestCase):
         self.assertEqual(root.findtext("Instrument_info_data_header/Location"), "")
         self.assertEqual(root.findtext("Ch1_data_header/Unit"), "m")
 
+    def test_parameter_names(self):
+        root = self.xle(HEADER.replace("Offset: 0.000000 m", "Altitude (m): 1.5 m\nWater Density: 1.0 kg/L") + TABLE)
+        self.assertEqual([p.tag for p in root.find("Ch1_data_header/Parameters")], ["Altitude_m", "Water_Density"])
+
 
 if __name__ == "__main__":
     unittest.main()

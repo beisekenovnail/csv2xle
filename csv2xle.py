@@ -11,6 +11,7 @@ import argparse
 import csv
 import glob
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -134,6 +135,12 @@ def guess_logger(channels):
 
 
 # ---------------------------------------------------------------- writing the XLE
+def tag(name):
+    """A channel parameter as an XML tag: "Offset" stays, "Altitude (m)" becomes "Altitude_m"."""
+    name = re.sub(r"[^\w.-]+", "_", name).strip("_") or "Parameter"
+    return name if name[0].isalpha() else "_" + name
+
+
 def xle_lines(d, instrument_type, model):
     """The .xle file, line by line, in the layout of Levelogger software 4.6.2."""
     info, chans, times = d["info"], d["channels"], d["times"]
@@ -191,7 +198,7 @@ def xle_lines(d, instrument_type, model):
                     number = f"{float(number):.4f}"
                 except ValueError:
                     pass
-                L.append(f'            <{key.replace(" ", "_")} Val={quoteattr(number)} Unit={quoteattr(unit)} />')
+                L.append(f'            <{tag(key)} Val={quoteattr(number)} Unit={quoteattr(unit)} />')
             L.append('        </Parameters>')
         else:
             L.append('        <Parameters />')
