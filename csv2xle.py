@@ -46,17 +46,18 @@ def read_solinst_csv(path, day_first=False):
     lines = read_text(path).splitlines()
 
     # the data table starts at the line "Date,Time,ms,LEVEL,..."
-    start = next((i for i, l in enumerate(lines) if l.replace(" ", "").lower().startswith("date,time")), None)
+    start = next((i for i, l in enumerate(lines) if l.replace(" ", "").lower().startswith(("date,time", "date;time"))), None)
     if start is None:
         raise ValueError("no 'Date,Time,...' line found - is this a Solinst CSV export?")
-    cols = [c.strip() for c in next(csv.reader([lines[start]]))]
+    sep = ";" if ";" in lines[start] else ","   # Excel in many countries saves with ";" and decimal commas
+    cols = [c.strip() for c in next(csv.reader([lines[start]], delimiter=sep))]
     has_ms = len(cols) > 2 and cols[2].lower() == "ms"
     names = [c for c in cols[3 if has_ms else 2:] if c]
 
     # header: "Serial_number:" / "Project ID:" / "Location:" with the value on the next line,
     # then one block per channel: "LEVEL" / "UNIT: m" / "Offset: 0.000000 m"
-    # (Excel adds commas to the end of these lines when it saves the file again)
-    head = [l.strip().rstrip(",").strip() for l in lines[:start]]
+    # (Excel adds separators to the end of these lines when it saves the file again)
+    head = [l.strip().rstrip(sep).strip() for l in lines[:start]]
     info = {}
     for i in range(len(head) - 1):
         if head[i].endswith(":"):
@@ -72,13 +73,15 @@ def read_solinst_csv(path, day_first=False):
                     ch["unit"] = value
                 else:   # e.g. "Offset: 0.000000 m"
                     number, _, unit = value.partition(" ")
+                    if sep == ";":
+                        number = number.replace(",", ".")
                     ch["params"].append((key, number, unit.strip()))
                 k += 1
         channels.append(ch)
 
     # data rows
     rows = []
-    for r in csv.reader(lines[start + 1:]):
+    for r in csv.reader(lines[start + 1:], delimiter=sep):
         r = [c.strip() for c in r]
         if len(r) < 3 or not r[0]:
             continue
@@ -88,6 +91,8 @@ def read_solinst_csv(path, day_first=False):
     times = parse_times([r[0] for r in rows], [r[1] for r in rows], day_first)
     first = 3 if has_ms else 2
     data = [r[first:first + len(names)] for r in rows]
+    if sep == ";":
+        data = [[v.replace(",", ".") for v in r] for r in data]
     ms = [r[2] if has_ms else "0" for r in rows]
     return dict(info=info, channels=channels, times=times, ms=ms, data=data)
 

@@ -110,6 +110,12 @@ class Csv2xleTest(unittest.TestCase):
         self.assertEqual(root.findtext("Ch1_data_header/Unit"), "m")
         self.assertIsNotNone(root.find("Ch1_data_header/Parameters/Offset"))
 
+    def test_semicolons_and_decimal_commas(self):
+        text = HEADER.replace("0.000000", "0,500000") + TABLE.replace(",", ";").replace(".", ",")
+        root = self.xle(text)
+        self.assertEqual(root.find("Ch1_data_header/Parameters/Offset").get("Val"), "0.5000")
+        self.assertEqual([c.text for c in root.find("Data/Log")], ["2026/06/03", "13:00:00", "0", "1.2345", "25.101", "1000.5"])
+
 
 if __name__ == "__main__":
     unittest.main()
