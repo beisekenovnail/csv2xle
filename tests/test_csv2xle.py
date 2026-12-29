@@ -93,6 +93,11 @@ class Csv2xleTest(unittest.TestCase):
         self.assertIn("bad.csv: ERROR", err)
         self.assertEqual(self.cli(good)[0], 1)   # the .xle already exists
 
+    def test_wildcards(self):
+        a, b = self.write(HEADER + TABLE, "a.csv"), self.write(HEADER + TABLE, "b.csv")
+        self.assertEqual(csv2xle.expand([os.path.join(self.dir, "*.csv")]), [a, b])
+        self.assertEqual(csv2xle.expand([a, "missing-*.csv"]), [a, "missing-*.csv"])
+
 
 if __name__ == "__main__":
     unittest.main()
