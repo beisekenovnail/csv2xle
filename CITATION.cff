@@ -9,6 +9,7 @@ authors:
     affiliation: Texas A&M University
 repository-code: "https://github.com/beisekenovnail/csv2xle"
 url: "https://nailbeisekenov.com/software/"
+license: MIT
 keywords:
   - Solinst
   - Levelogger

@@ -40,4 +40,8 @@ To run the tests: `python -m unittest discover -s tests`.
 
 Check: a real LTC logger's CSV export converted back gives the same 3874 records as the original `.xle` from that logger.
 
+## License
+
+[MIT](LICENSE)
+
 Created by [Nail Beisekenov](https://nailbeisekenov.com).
