@@ -1,4 +1,4 @@
-# csv2xle
+# csv2xle: Solinst Levelogger CSV to XLE converter
 
 Converts Solinst Levelogger CSV exports back to `.xle` files, so they can be opened in the Levelogger software (for example Data Wizard for barometric compensation) when the original `.xle` files are gone.
 
@@ -39,3 +39,5 @@ To run the tests: `python -m unittest discover -s tests`.
   If your logger is different, type its type and model in the window (`--type`, `--model` on the command line). You can copy them from any original `.xle` of that logger.
 
 Check: a real LTC logger's CSV export converted back gives the same 3874 records as the original `.xle` from that logger.
+
+Created by [Nail Beisekenov](https://nailbeisekenov.com).
